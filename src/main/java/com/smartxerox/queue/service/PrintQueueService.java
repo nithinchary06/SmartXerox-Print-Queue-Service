@@ -79,7 +79,7 @@ public class PrintQueueService {
     }
 
     public DispatchJobResponse next(UUID printerId) {
-        List<PrintJob> queue = jobs.findByPrinterIdAndStatusOrderByCreatedAtAsc(printerId, PrintJobStatus.QUEUED);
+        List<PrintJob> queue = jobs.findQueuedForUpdate(printerId, PrintJobStatus.QUEUED);
         if (queue.isEmpty()) return null;
         PrintJob job = queue.get(0);
         job.setStatus(PrintJobStatus.DISPATCHED); job.setDispatchedAt(Instant.now());
