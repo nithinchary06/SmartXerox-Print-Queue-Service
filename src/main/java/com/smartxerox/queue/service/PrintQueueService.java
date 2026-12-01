@@ -113,9 +113,11 @@ public class PrintQueueService {
                     ? "Printer readiness could not be verified" : String.join("; ", readiness.reasons()));
             printers.consume(job.getPrinterId().toString(), new PrinterConsumeRequest(job.getOrderId(),
                     job.getSelectedPageCount(), job.getCopies(), job.getPaperSize().name(), job.getSides().name(),
-                    job.isColor(), "print-job-" + job.getId() + " paper-consumption", "print-agent"));
-            orders.updateStatus(job.getOrderId().toString(), "PRINTING");
-            if (job.getStartedAt() == null) job.setStartedAt(Instant.now());
+                    job.isColor(), "print-job-" + job.getId() + "-paper-consumption", "print-agent"));
+            if (job.getStartedAt() == null) {
+                orders.updateStatus(job.getOrderId().toString(), "PRINTING");
+                job.setStartedAt(Instant.now());
+            }
         } else if (next == PrintJobStatus.COMPLETED) {
             orders.updateStatus(job.getOrderId().toString(), "READY_FOR_PICKUP");
             job.setCompletedAt(Instant.now());
