@@ -50,6 +50,7 @@ class PrintJobControllerIntegrationTest {
         when(orders.getOrder(orderId.toString(), ORDER_TOKEN)).thenReturn(order);
         when(documents.metadata(documentId.toString())).thenReturn(new DocumentMetadata(documentId, "test.pdf", "application/pdf", pdfBytes.length, hash, 4, "CLEAN"));
         when(documents.download(documentId.toString())).thenReturn(pdfBytes);
+        when(printers.getPrinter(printerId.toString())).thenReturn(new PrinterMetadata(printerId, shopId, "Printer", "Model", "ONLINE", false, true, java.util.List.of("A4", "A3")));
         when(printers.readiness(anyString(), any())).thenReturn(new PrinterReadinessResponse(printerId, "ONLINE", true, 4, 100, "A4", "DUPLEX", false, java.util.List.of()));
         when(payments.getByOrder(orderId.toString())).thenReturn(new PaymentSnapshot(UUID.randomUUID(), orderId, "VERIFIED", "MOCK", "GW-1"));
     }
@@ -70,6 +71,14 @@ class PrintJobControllerIntegrationTest {
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString(), PrintJobResponse.class);
         assertEquals(first.jobId(), second.jobId());
         verify(orders, times(1)).updateStatus(orderId.toString(), "QUEUED");
+    }
+
+    @Test
+    void printerFromAnotherShopIsRejected() throws Exception {
+        when(printers.getPrinter(printerId.toString())).thenReturn(new PrinterMetadata(printerId, UUID.randomUUID(), "Other", "Model", "ONLINE", false, true, java.util.List.of("A4")));
+        mvc.perform(post("/api/v1/print-jobs").contentType(MediaType.APPLICATION_JSON)
+                .content(mapper.writeValueAsString(request("cross-shop-key"))))
+                .andExpect(status().isConflict());
     }
 
     @Test
