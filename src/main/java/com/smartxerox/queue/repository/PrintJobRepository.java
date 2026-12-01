@@ -11,6 +11,7 @@ import java.util.Optional;
 import java.util.UUID;
 public interface PrintJobRepository extends JpaRepository<PrintJob, UUID> {
     Optional<PrintJob> findByIdempotencyKey(String key);
+    boolean existsByOrderId(UUID orderId);
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select j from PrintJob j where j.printerId = :printerId and j.status = :status order by j.createdAt asc")
     List<PrintJob> findQueuedForUpdate(UUID printerId, PrintJobStatus status);
