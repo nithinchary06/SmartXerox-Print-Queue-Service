@@ -15,6 +15,10 @@ public class PrinterClient {
                          @Value("${smartxerox.clients.printer-admin-key:}") String adminKey) {
         client = RestClient.builder().baseUrl(baseUrl).build(); this.adminKey = adminKey;
     }
+    public com.smartxerox.queue.dto.PrinterMetadata getPrinter(String printerId) {
+        try { return client.get().uri("/api/v1/printers/{id}", printerId).retrieve().body(com.smartxerox.queue.dto.PrinterMetadata.class); }
+        catch (RestClientException e) { throw new QueueExternalServiceException("Printer lookup failed", e); }
+    }
     public PrinterReadinessResponse readiness(String printerId, PrinterReadinessRequest request) {
         try { return client.post().uri("/api/v1/printers/{id}/readiness", printerId).body(request)
                 .retrieve().body(PrinterReadinessResponse.class); }
