@@ -8,7 +8,10 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "print_jobs", uniqueConstraints = @UniqueConstraint(name = "uk_print_job_idempotency", columnNames = "idempotency_key"))
+@Table(name = "print_jobs", uniqueConstraints = {
+        @UniqueConstraint(name = "uk_print_job_idempotency", columnNames = "idempotency_key"),
+        @UniqueConstraint(name = "uk_print_job_order", columnNames = "order_id")
+})
 public class PrintJob {
     @Id private UUID id;
     @Column(nullable = false) private UUID orderId;
