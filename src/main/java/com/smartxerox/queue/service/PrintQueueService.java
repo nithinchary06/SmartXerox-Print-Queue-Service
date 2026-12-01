@@ -39,6 +39,7 @@ public class PrintQueueService {
                 throw new PrintJobConflictException("Idempotency key was used for another order or printer");
             return toResponse(prior);
         }
+        if (jobs.existsByOrderId(request.orderId())) throw new PrintJobConflictException("Order already has a print job");
         OrderSnapshot order = orders.getOrder(request.orderId().toString(), request.orderAccessToken());
         if (order == null || !request.orderId().equals(order.orderId()) || order.quote() == null)
             throw new QueueExternalServiceException("Order service returned incomplete order data", null);
@@ -52,6 +53,8 @@ public class PrintQueueService {
         if (document.pageCount() != order.quote().documentPageCount() || !document.sha256().equals(order.documentSha256()))
             throw new PrintJobInvalidException("Document integrity does not match the order snapshot");
 
+        var printer = printers.getPrinter(request.printerId().toString());
+        if (printer == null || !order.shopId().equals(printer.shopId())) throw new PrintJobConflictException("Printer does not belong to the order shop");
         PrinterReadinessRequest readinessRequest = new PrinterReadinessRequest(order.quote().selectedPageCount(),
                 order.quote().copies(), order.quote().paperSize(), order.quote().sides(), order.quote().color());
         PrinterReadinessResponse readiness = printers.readiness(request.printerId().toString(), readinessRequest);
